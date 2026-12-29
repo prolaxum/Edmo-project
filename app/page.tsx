@@ -1,4 +1,10 @@
 "use client";
+import {
+  allocationIssue,
+  briefIssue,
+  easternClock,
+  timeIssue,
+} from "../domain/validation";
 import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -226,6 +232,18 @@ export default function Planner() {
                 </li>
               ))}
             </ol>
+            {s.brief && step > 0 && !s.live && timeIssue(s.brief) && (
+              <div className="warn">
+                This event needs a new date. Reopening the brief resets its
+                channel mix and clears drafts and approvals.
+                <button
+                  disabled={busy}
+                  onClick={() => run({ action: "restartExpired" }, 0)}
+                >
+                  Reopen and reset plan
+                </button>
+              </div>
+            )}
             <fieldset disabled={busy}>
               {step === 0 && (
                 <EventForm saved={s.brief} run={run} cancel={() => go(1)} />
@@ -296,6 +314,7 @@ function EventForm({
   cancel: () => void;
 }) {
   const [b, set] = useState(saved || sample);
+  const [issue, setIssue] = useState("");
   const input = (key: keyof Brief) => ({
     required: true,
     value: b[key] || "",
@@ -312,6 +331,11 @@ function EventForm({
         className="card"
         onSubmit={(e) => {
           e.preventDefault();
+          const problem = briefIssue(b);
+          if (problem) {
+            setIssue(problem);
+            return;
+          }
           run({ action: "brief", brief: b }, 1);
         }}
       >
@@ -344,7 +368,11 @@ function EventForm({
           </label>
           <label>
             Event date
-            <input type="date" {...input("date")} />
+            <input
+              type="date"
+              min={easternClock(new Date()).slice(0, 10)}
+              {...input("date")}
+            />
           </label>
           <label>
             Start time (ET)
@@ -366,6 +394,11 @@ function EventForm({
             </span>
           </label>
         </div>
+        {issue && briefIssue(b) && (
+          <div role="alert" className="warn">
+            {briefIssue(b)}
+          </div>
+        )}
         <div className="actions">
           {saved ? (
             <button type="button" onClick={cancel}>
@@ -488,11 +521,8 @@ function Summary({ options, b }: { options: Option[]; b: Brief }) {
 }
 function Channels({ s, run, back }: Panel & { back: () => void }) {
   const [options, set] = useState(s.options);
-  const { spend, selected } = totals(options);
-  const tip =
-    spend <= s.brief!.budget
-      ? suggestTransfer(options, s.brief!.goal)
-      : undefined;
+  const problem = allocationIssue(options, s.brief!.budget);
+  const tip = !problem ? suggestTransfer(options, s.brief!.goal) : undefined;
   const dirty = JSON.stringify(options) !== JSON.stringify(s.options);
   function change(index: number, patch: Partial<Option>) {
     set(options.map((o, i) => (index === i ? { ...o, ...patch } : o)));
@@ -585,12 +615,7 @@ function Channels({ s, run, back }: Panel & { back: () => void }) {
         {dirty ? (
           <button
             className="primary wide"
-            disabled={options.some(
-              (o) =>
-                !Number.isInteger(o.budget) ||
-                o.budget < 0 ||
-                o.budget > 1000000,
-            )}
+            disabled={!!problem}
             onClick={() =>
               run({
                 action: "allocate",
@@ -606,19 +631,17 @@ function Channels({ s, run, back }: Panel & { back: () => void }) {
         ) : (
           <button
             className="primary wide"
-            disabled={
-              spend > s.brief!.budget ||
-              !selected.length ||
-              selected.some((o) => !o.budget)
-            }
+            disabled={!!problem}
             onClick={() => run({ action: "plan" }, 2)}
           >
             <Check />
             Approve plan & draft
           </button>
         )}
-        {(!selected.length || selected.some((o) => !o.budget)) && (
-          <p>Choose at least one channel and fund every selection.</p>
+        {problem && (
+          <p role="alert" className="warn">
+            {problem}
+          </p>
         )}
       </aside>
     </div>

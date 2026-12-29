@@ -1,3 +1,4 @@
+import { allocationIssue, timeIssue } from "./validation.ts";
 import { z } from "zod";
 import {
   briefSchema,
@@ -25,6 +26,7 @@ const allocation = z
   .array(z.object({ selected: z.boolean(), budget: dollars }).strict())
   .length(5);
 const command = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("restartExpired") }).strict(),
   z.object({ action: z.literal("brief"), brief: briefSchema }).strict(),
   z.object({ action: z.literal("allocate"), allocation }).strict(),
   z.object({ action: z.literal("plan") }).strict(),
@@ -78,15 +80,26 @@ export async function transition(
   if (s.live) throw new RuleError("A launched campaign is locked.");
   if (c.action === "brief") {
     if (s.assets.length) throw new RuleError("Plan already approved.");
+    const problem = timeIssue(c.brief);
+    if (problem) throw new RuleError(problem);
     logBrief(s, c.brief, log);
     return s;
   }
   const b = s.brief;
   if (!b) throw new RuleError("Save an event brief first.");
+  const timing = timeIssue(b);
+  if (c.action === "restartExpired") {
+    if (!timing) throw new RuleError("The event is still upcoming.");
+    log("Reopened expired event for rescheduling · approvals cleared");
+    return { ...initial(), brief: b, options: recommend(b), audit: s.audit };
+  }
+  if (timing) throw new RuleError(timing);
   if (c.action === "allocate" || c.action === "plan") {
     if (s.assets.length) throw new RuleError("Plan already approved.");
     if (c.action === "allocate") {
       s.options.forEach((o, i) => Object.assign(o, c.allocation[i]));
+      const problem = allocationIssue(s.options, b.budget);
+      if (problem) throw new RuleError(problem);
       log(
         "Edited selection and budgets · " +
           s.options
@@ -94,13 +107,9 @@ export async function transition(
             .join(", "),
       );
     } else {
-      const { selected, spend } = totals(s.options);
-      if (
-        !selected.length ||
-        selected.some((o) => !o.budget) ||
-        spend > b.budget
-      )
-        throw new RuleError("Select funded channels within the paid budget.");
+      const problem = allocationIssue(s.options, b.budget);
+      if (problem) throw new RuleError(problem);
+      const { selected } = totals(s.options);
       const names = [
         ...selected.map((o) => o.name),
         "Landing page",

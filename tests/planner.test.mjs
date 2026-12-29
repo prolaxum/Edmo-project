@@ -87,11 +87,13 @@ test("Estimates floor independently and exclude unchecked channels", () => {
 });
 for (const budget of [0, 5000]) {
   test("Reject allocation with each channel at " + budget, async () => {
-    const s = await transition(first, {
-      action: "allocate",
-      allocation: first.options.map(() => ({ budget, selected: budget > 0 })),
-    });
-    await assert.rejects(transition(s, { action: "plan" }), /funded/);
+    await assert.rejects(
+      transition(first, {
+        action: "allocate",
+        allocation: first.options.map(() => ({ budget, selected: budget > 0 })),
+      }),
+      /fund|budget/,
+    );
   });
 }
 test("Server rejects injected cost and approval fields", async () => {
