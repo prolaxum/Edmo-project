@@ -5,6 +5,7 @@ import {
   easternClock,
   timeIssue,
 } from "../domain/validation";
+import { ExportPlan } from "./ExportPlan";
 import { StudentPreview } from "./StudentPreview";
 import { CampaignHistory } from "./CampaignHistory";
 import { ChannelChart } from "./ChannelChart";
@@ -716,6 +717,7 @@ function Channels({
             Discard allocation edits
           </button>
         )}
+        <ExportPlan s={s} dirty={dirty} />
         {problem && (
           <p role="alert" className="warn">
             {problem}
@@ -773,6 +775,7 @@ function Review({
         >
           Review launch
         </button>
+        <ExportPlan s={s} dirty={dirty} />
       </div>
       <section className="card">
         <div className="row">
@@ -943,6 +946,7 @@ function Launch({ s, run, back }: Panel & { back: () => void }) {
             </button>
           </>
         )}
+        <ExportPlan s={s} />
       </aside>
       {confirm && (
         <Modal

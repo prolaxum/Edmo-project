@@ -341,3 +341,25 @@ test("History paginates by revision without skipping or repeating launches", asy
   assert.equal(last.items.length, 1);
   assert.equal(last.items[0].brief.title, "Webinar 1");
 });
+
+import { planPdf } from "../domain/plan-pdf.ts";
+import { PDFDocument } from "pdf-lib";
+test("Saved briefs export a plan and a simulated launch includes creative and audit pages", async () => {
+  await assert.rejects(planPdf(initial()), /Save a brief/);
+  const quote = await PDFDocument.load(await planPdf(first));
+  assert.equal(quote.getTitle(), brief.title + " | Campaign plan");
+  const launched = await transition(ready, launch);
+  const pdf = await PDFDocument.load(await planPdf(launched));
+  assert.ok(pdf.getPageCount() >= 3);
+  assert.equal(pdf.getAuthor(), "Connected University");
+});
+test("Long unbroken drafts wrap and paginate without mutating campaign records", async () => {
+  const revised = await transition(plan, {
+    ...edit,
+    description: "W".repeat(1999),
+  });
+  const snapshot = structuredClone(revised);
+  const pdf = await PDFDocument.load(await planPdf(revised));
+  assert.ok(pdf.getPageCount() > 3);
+  assert.deepEqual(revised, snapshot);
+});

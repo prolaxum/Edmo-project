@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "version": "1.0.0",
-  "engines": {"node": ">=24.0.0"},
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "build": "tsc --noEmit && node build.mjs",
     "start": "node server.mjs",
@@ -11,6 +13,7 @@
   },
   "dependencies": {
     "lucide-react": "1.31.0",
+    "pdf-lib": "1.17.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "zod": "3.25.76"

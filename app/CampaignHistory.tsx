@@ -1,3 +1,4 @@
+import { ExportPlan } from "./ExportPlan";
 import { useEffect, useRef, useState } from "react";
 import { Archive, CalendarDays, Search, X, ChevronRight } from "lucide-react";
 import { consentText, totals } from "../domain/content";
@@ -217,6 +218,7 @@ function Snapshot({ s }: { s: Campaign }) {
           </div>
         ))}
       </div>
+      <ExportPlan s={s} />
       <h3>Approved assets</h3>
       {s.assets.map((a) => (
         <details key={a.name}>
