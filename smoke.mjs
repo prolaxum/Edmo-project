@@ -46,7 +46,7 @@ try {
       program: "Online MBA",
       title: "MBA Q&A",
       audience: "Professionals",
-      date: "2030-01-14",
+      date: "2090-01-14",
       time: "18:00",
       goal: 150,
       budget: 4000,

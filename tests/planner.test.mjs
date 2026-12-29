@@ -11,7 +11,7 @@ const brief = {
   program: "Online MBA",
   title: "MBA Q&A",
   audience: "Working professionals",
-  date: "2030-01-14",
+  date: "2090-01-14",
   time: "18:00",
   goal: 150,
   budget: 4000,
@@ -203,4 +203,41 @@ test("Budget suggestion closes the default gap without extra spend", () => {
   assert.equal(totals(options).registrations, tip.forecast);
   assert.ok(tip.forecast >= 150);
   assert.equal(suggestTransfer(options, 150), undefined);
+});
+
+test("Chat previews cannot change revisions, bypass access or overwrite a newer brief", async () => {
+  const call = workspace();
+  const session = cookie(await call("", { action: "start" }));
+  const preview = {
+    action: "interpret",
+    text: "Plan a webinar for the Online MBA on 2090-01-14 with $4,000",
+    revision: 0,
+  };
+  const { command } = await (await call(session, preview)).json();
+  assert.equal(command.action, "brief");
+  assert.deepEqual(await (await call(session)).json(), {
+    state: initial(),
+    revision: 0,
+  });
+  assert.equal(
+    (await call(session, { ...preview, text: "x".repeat(501) })).status,
+    400,
+  );
+  assert.equal((await call(session, { revision: 0, command })).status, 200);
+  assert.equal((await call(session, preview)).status, 409);
+  const approval = await (
+    await call(session, { ...preview, revision: 1, text: "Approve plan" })
+  ).json();
+  assert.equal(approval.command.action, "plan");
+  assert.equal(
+    (await call(session, { revision: 1, command: { action: "brief", brief } }))
+      .status,
+    200,
+  );
+  assert.equal(
+    (await call(session, { revision: 1, command: approval.command })).status,
+    409,
+  );
+  await call(session, { action: "advisor" });
+  assert.equal((await call(session, { ...preview, revision: 2 })).status, 403);
 });
