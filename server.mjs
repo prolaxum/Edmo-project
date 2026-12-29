@@ -18,12 +18,15 @@ function transaction(fn) {
     throw err;
   }
 }
-if (!sqlite.prepare("PRAGMA user_version").get().user_version) {
-  transaction(() => {
-    sqlite.exec(readFileSync("drizzle/0000_rich_skaar.sql", "utf8"));
-    sqlite.exec("PRAGMA user_version=1");
-  });
-}
+const migrations = ["0000_rich_skaar.sql", "0001_campaign_history.sql"];
+transaction(() => {
+  const applied = sqlite.prepare("PRAGMA user_version").get().user_version;
+  if (applied > migrations.length)
+    throw Error("This database requires a newer planner.");
+  for (const file of migrations.slice(applied))
+    sqlite.exec(readFileSync("drizzle/" + file, "utf8"));
+  sqlite.exec("PRAGMA user_version=" + migrations.length);
+});
 // Expose the subset of the D1 interface used by the shared request handler.
 const DB = {
   prepare(sql) {
@@ -32,6 +35,7 @@ const DB = {
         const statement = sqlite.prepare(sql);
         return {
           first: () => statement.get(...args),
+          all: () => ({ results: statement.all(...args) }),
           run: () => ({ meta: statement.run(...args) }),
         };
       },

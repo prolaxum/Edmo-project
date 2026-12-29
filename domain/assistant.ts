@@ -86,7 +86,7 @@ export async function propose(
     if (/^(?:start a |start )?new campaign$/.test(q))
       return {
         message:
-          "Start a new campaign? This replaces the current view and keeps the audit log.",
+          "Start a new campaign? This launch will stay in Campaigns with its audit history.",
         label: "Start new campaign",
         command: { action: "new" },
       };

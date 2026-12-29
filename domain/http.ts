@@ -1,3 +1,4 @@
+import { historyPage, archiveStatement } from "./history.ts";
 import { propose } from "./assistant.ts";
 import { briefSchema } from "./content.ts";
 import { z, ZodError } from "zod";
@@ -96,6 +97,17 @@ async function handle(req: Request, env: Environment) {
         (req.url.startsWith("https:") ? "; Secure" : ""),
     );
   }
+  const params = new URL(req.url).searchParams;
+  if (!write && params.has("history"))
+    return reply(await historyPage(db, session.workspace, params));
+  if (!write && params.has("launch")) {
+    const entry = await db
+      .prepare("SELECT payload FROM launches WHERE workspace=? AND id=?")
+      .bind(session.workspace, params.get("launch"))
+      .first<{ payload: string }>();
+    if (!entry) throw new RuleError("Campaign not found.", 404);
+    return reply(JSON.parse(entry.payload));
+  }
   const row = await db
     .prepare("SELECT payload,revision FROM workspaces WHERE id=?")
     .bind(session.workspace)
@@ -126,12 +138,27 @@ async function handle(req: Request, env: Environment) {
     body.command,
     key ? provider(key) : templates,
   );
-  const saved = await db
+  const update = db
     .prepare(
       "UPDATE workspaces SET payload=?,revision=revision+1 WHERE id=? AND revision=? AND EXISTS (SELECT 1 FROM sessions WHERE token=? AND role='Marketing')",
     )
-    .bind(JSON.stringify(next), session.workspace, row.revision, token)
-    .run();
+    .bind(JSON.stringify(next), session.workspace, row.revision, token);
+  const launched = next.live || state.live;
+  const saved = launched
+    ? (
+        await db.batch([
+          archiveStatement(
+            db,
+            session.workspace,
+            token,
+            row.revision,
+            next.live ? next : state,
+            next.live ? row.revision + 1 : row.revision,
+          ),
+          update,
+        ])
+      )[1]
+    : await update.run();
   return saved.meta.changes
     ? reply({ state: next, revision: row.revision + 1 })
     : conflict();

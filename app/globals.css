@@ -1069,3 +1069,138 @@ dialog::backdrop {
     gap: 3px;
   }
 }
+
+.campaign-history {
+  max-width: min(94%, 690px);
+  max-height: 88dvh;
+}
+.archive-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.archive-search svg {
+  position: absolute;
+  left: 14px;
+  color: var(--muted);
+}
+.archive-search input {
+  padding-left: 42px;
+  margin: 0;
+}
+.history-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 18px;
+  gap: 16px;
+  text-align: left;
+  width: 100%;
+  margin: 10px 0;
+  padding: 16px;
+}
+.history-row span:nth-child(2) {
+  text-align: right;
+}
+.history-row small {
+  display: block;
+  margin-top: 5px;
+  font-weight: 400;
+}
+.history-row strong {
+  font-size: 1rem;
+}
+.history-tools {
+  margin: 22px 0;
+}
+.summary-box {
+  background: var(--canvas);
+  padding: 14px 18px;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+.summary-box .row {
+  font-size: 0.92rem;
+  padding: 4px 0;
+}
+.summary-box .row:first-child {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+}
+.campaign-history details {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+.campaign-history summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 12px 0;
+}
+.empty-history {
+  text-align: center;
+  padding: 32px 8px;
+}
+.empty-history svg {
+  height: 32px;
+  width: 32px;
+  color: var(--teal);
+}
+@media (max-width: 1080px) {
+  .school {
+    display: none;
+  }
+}
+@media (max-width: 695px) {
+  nav .quiet {
+    font-size: 0;
+    gap: 0;
+    min-width: 30px;
+  }
+  .person span,
+  .person svg {
+    display: none;
+  }
+  nav {
+    gap: 8px;
+  }
+}
+@media (max-width: 450px) {
+  .history-row {
+    gap: 8px;
+    padding: 12px;
+    grid-template-columns: 1fr auto;
+  }
+  .history-row svg {
+    display: none;
+  }
+  .history-row small {
+    font-size: 0.8rem;
+  }
+  .person {
+    padding-left: 3px;
+  }
+}
+@media (max-width: 376px) {
+  nav {
+    width: 97%;
+    gap: 4px;
+  }
+  .logo {
+    font-size: 0.93rem;
+    gap: 2px;
+  }
+  .logo svg {
+    width: 22px;
+    margin: 0;
+  }
+  .person b {
+    width: 29px;
+    height: 29px;
+  }
+  .theme {
+    min-width: 30px;
+  }
+  .appearance {
+    gap: 1px;
+  }
+}

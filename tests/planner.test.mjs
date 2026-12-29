@@ -132,6 +132,7 @@ test("Launch logs actor and time and is idempotency guarded", async () => {
 function workspace() {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync("drizzle/0000_rich_skaar.sql", "utf8"));
+  db.exec(readFileSync("drizzle/0001_campaign_history.sql", "utf8"));
   const DB = {
     prepare(sql) {
       return {
@@ -139,6 +140,7 @@ function workspace() {
           const stmt = db.prepare(sql);
           return {
             first: () => stmt.get(...args),
+            all: () => ({ results: stmt.all(...args) }),
             run: () => ({ meta: stmt.run(...args) }),
           };
         },
@@ -240,4 +242,102 @@ test("Chat previews cannot change revisions, bypass access or overwrite a newer 
   );
   await call(session, { action: "advisor" });
   assert.equal((await call(session, { ...preview, revision: 2 })).status, 403);
+});
+
+async function launchThroughApi(
+  call,
+  session,
+  revision = 0,
+  title = "MBA Q&A",
+) {
+  const submit = async (command) => {
+    const result = await call(session, { revision: revision++, command });
+    assert.equal(result.status, 200);
+    return result.json();
+  };
+  await submit({ action: "brief", brief: { ...brief, title } });
+  const plan = await submit({ action: "plan" });
+  for (const i of plan.state.assets.keys()) await submit(approve(i));
+  return submit(launch);
+}
+
+test("A new brief preserves a searchable original with just its own audit history", async () => {
+  const call = workspace();
+  const user = cookie(await call("", { action: "start" }));
+  const first = await launchThroughApi(call, user);
+  const startAgain = await call(user, {
+    revision: first.revision,
+    command: { action: "new" },
+  });
+  assert.equal(startAgain.status, 200);
+  const second = await launchThroughApi(call, user, first.revision + 1);
+  const listing = await (
+    await call(user, undefined, "?history=1&q=mba")
+  ).json();
+  assert.equal(listing.items.length, 2);
+  assert.equal(listing.items[0].revision, second.revision);
+  const snapshots = await Promise.all(
+    listing.items.map(async (item) =>
+      (await call(user, undefined, "?launch=" + item.id)).json(),
+    ),
+  );
+  assert.deepEqual(snapshots[1], first.state);
+  assert.equal(snapshots[0].audit.length, first.state.audit.length);
+  assert.equal(
+    (await (await call(user, undefined, "?history=1&q=unknown")).json()).items
+      .length,
+    0,
+  );
+  assert.equal(
+    (await call(user, { revision: first.revision, command: launch })).status,
+    409,
+  );
+});
+test("Other workspaces and Admissions cannot read launch history", async () => {
+  const call = workspace();
+  const owner = cookie(await call("", { action: "start" }));
+  const other = cookie(await call("", { action: "start" }));
+  await launchThroughApi(call, owner);
+  const page = await (await call(owner, undefined, "?history=1")).json();
+  const path = "?launch=" + page.items[0].id;
+  assert.equal((await call(other, undefined, path)).status, 404);
+  assert.equal(
+    (await (await call(other, undefined, "?history=1")).json()).items.length,
+    0,
+  );
+  await call(owner, { action: "advisor" });
+  for (const url of [path, "?history=1"]) {
+    assert.equal((await call(owner, undefined, url)).status, 403);
+    assert.equal((await call("", undefined, url)).status, 401);
+  }
+});
+test("History paginates by revision without skipping or repeating launches", async () => {
+  const call = workspace(),
+    session = cookie(await call("", { action: "start" }));
+  let revision = 0;
+  for (let i = 1; i <= 9; i++) {
+    const next = await launchThroughApi(
+      call,
+      session,
+      revision,
+      "Webinar " + i,
+    );
+    await call(session, {
+      revision: next.revision,
+      command: { action: "new" },
+    });
+    revision = next.revision + 1;
+  }
+  const first = await (await call(session, undefined, "?history=1")).json();
+  assert.equal(first.more, true);
+  const last = await (
+    await call(
+      session,
+      undefined,
+      "?history=1&before=" + first.items.at(-1).revision,
+    )
+  ).json();
+  assert.equal(last.more, false);
+  assert.equal(last.items.length, 1);
+  assert.equal(last.items[0].brief.title, "Webinar 1");
 });

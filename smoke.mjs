@@ -25,8 +25,8 @@ async function stop() {
     await once(child, "exit");
   }
 }
-async function call(body) {
-  const r = await fetch("http://localhost:" + port + "/api/planner", {
+async function call(body, path = "") {
+  const r = await fetch("http://localhost:" + port + "/api/planner" + path, {
     headers: { "Content-Type": "application/json", cookie: token || "" },
     ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
   });
@@ -60,7 +60,18 @@ try {
   await stop();
   await start();
   assert.deepEqual(await call(), live);
-  console.log("Passed: HTTP launch and SQLite persistence after restart");
+  await send({ action: "new" });
+  await stop();
+  await start();
+  const history = await call(undefined, "?history=1");
+  assert.equal(history.items.length, 1);
+  assert.deepEqual(
+    await call(undefined, "?launch=" + history.items[0].id),
+    live.state,
+  );
+  console.log(
+    "Passed HTTP launch, SQLite persistence and archived campaign retrieval after restart",
+  );
 } finally {
   await stop();
   rmSync(dir, { recursive: true, force: true });

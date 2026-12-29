@@ -5,6 +5,7 @@ import {
   easternClock,
   timeIssue,
 } from "../domain/validation";
+import { CampaignHistory } from "./CampaignHistory";
 import { ChannelChart } from "./ChannelChart";
 import { Assistant } from "./Assistant";
 import { WinterBackdrop, WinterCampus, WinterToggle } from "./Winter";
@@ -13,6 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Layers,
   Landmark,
+  Archive,
   History,
   ChevronDown,
   Check,
@@ -104,6 +106,7 @@ export default function Planner() {
   const [menu, setMenu] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [panelKey, bumpPanel] = useState(0);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [audit, setAudit] = useState(false);
   const started = useRef(false);
   useEffect(() => {
@@ -171,6 +174,20 @@ export default function Planner() {
             <WinterToggle />
             <ThemeToggle />
           </div>
+          {s && (
+            <button
+              className="quiet"
+              aria-label="Campaign history"
+              title="Campaign history"
+              onClick={() => {
+                setMenu(false);
+                setHistoryOpen(true);
+              }}
+            >
+              <Archive />
+              Campaigns
+            </button>
+          )}
           {s && (
             <button
               aria-label="Audit log"
@@ -302,6 +319,9 @@ export default function Planner() {
               <div className="toast" role="status">
                 Saving changes…
               </div>
+            )}
+            {historyOpen && (
+              <CampaignHistory close={() => setHistoryOpen(false)} />
             )}
             {audit && (
               <Modal close={() => setAudit(false)} title="Audit log">
