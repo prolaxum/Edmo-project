@@ -1,4 +1,5 @@
 "use client";
+import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import {
   Layers,
@@ -153,8 +154,13 @@ export default function Planner() {
             <Landmark /> Connected University
           </span>
           <div className="grow" />
+          <ThemeToggle />
           {s && (
-            <button className="quiet" onClick={() => setAudit(true)}>
+            <button
+              aria-label="Audit log"
+              className="quiet"
+              onClick={() => setAudit(true)}
+            >
               <History /> Audit log
             </button>
           )}

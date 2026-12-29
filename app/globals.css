@@ -11,7 +11,7 @@
 }
 body {
   margin: 0;
-  background: #f4f7fa;
+  background: var(--canvas);
   color: var(--ink);
   font:
     1rem/1.45 "Inter",
@@ -84,7 +84,7 @@ button {
   font-family: inherit;
   font-size: 0.92rem;
   font-weight: 600;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -94,7 +94,7 @@ button {
   cursor: pointer;
 }
 button:hover {
-  background: #eff5f7;
+  background: var(--raised);
 }
 button:disabled {
   opacity: 0.54;
@@ -209,7 +209,7 @@ ol {
 }
 li {
   flex: 1;
-  color: #607288;
+  color: var(--muted);
   font-size: 0.93rem;
   font-weight: 600;
 }
@@ -219,7 +219,7 @@ li:last-child {
 li:not(:last-child):after {
   content: "";
   height: 1px;
-  background: #ced8e1;
+  background: var(--line);
   flex: 1;
   margin: 0 17px 0 7px;
 }
@@ -237,16 +237,16 @@ li b {
 }
 .current b,
 .primary {
-  background: var(--teal);
-  border-color: var(--teal);
-  color: white;
+  background: var(--button);
+  border-color: var(--button);
+  color: var(--button-text);
 }
 .done b {
-  background: #cff2e9;
+  background: var(--tint);
   border: 0;
 }
 .primary:hover {
-  background: #005f58;
+  background: var(--button-hover);
 }
 fieldset {
   padding: 0;
@@ -264,9 +264,9 @@ fieldset {
   grid-template-columns: minmax(320px, 1fr) minmax(0, 1.8fr);
 }
 .card {
-  background: white;
+  background: var(--surface);
   padding: 26px 28px;
-  border: 1px solid #dde5ec;
+  border: 1px solid var(--line);
   box-shadow:
     0 3px 8px #17354b06,
     0 1px 2px #17354b06;
@@ -295,8 +295,8 @@ textarea {
   display: block;
   min-width: 0;
   width: 100%;
-  border: 1px solid #cbd6e0;
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: 8px;
   color: var(--ink);
   padding: 10px 12px;
@@ -312,7 +312,7 @@ textarea {
 }
 select {
   appearance: none;
-  background: white
+  background: var(--surface)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23384f65' stroke-width='1.6' fill='none'/%3E%3C/svg%3E")
     right 13px center/16px no-repeat;
 }
@@ -593,4 +593,63 @@ dialog::backdrop {
 .tip p {
   font-size: 0.94rem;
   margin-bottom: 8px;
+}
+
+.theme {
+  min-width: 34px;
+}
+:root {
+  --surface: #fff;
+  --canvas: #f4f7fa;
+  --raised: #eff5f7;
+  --button: #00776e;
+  --button-hover: #005f58;
+  --button-text: #fff;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0c1624;
+  --surface: #152538;
+  --ink: #ecf3fc;
+  --muted: #b3c6da;
+  --teal: #76e0c7;
+  --line: #35495d;
+  --tint: #153f41;
+  --raised: #243a50;
+  --button: #60ddbe;
+  --button-hover: #96ecd6;
+  --button-text: #082e2d;
+}
+[data-theme="dark"] :is(.tag, .tip, .pass) {
+  color: var(--teal);
+}
+[data-theme="dark"] .badge {
+  background: var(--raised);
+  color: var(--muted);
+}
+[data-theme="dark"] .warn {
+  background: #49271d;
+  color: #ffccb3;
+}
+[data-theme="dark"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23cfdee8' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] :focus-visible {
+  outline-color: var(--teal);
+}
+[data-theme="dark"] header {
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 450px) {
+  nav .quiet {
+    font-size: 0;
+    gap: 0;
+    min-width: 32px;
+  }
+  .person {
+    padding-left: 8px;
+  }
+  nav {
+    gap: 7px;
+  }
 }
