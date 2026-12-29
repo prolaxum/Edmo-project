@@ -5,6 +5,7 @@ import {
   easternClock,
   timeIssue,
 } from "../domain/validation";
+import { StudentPreview } from "./StudentPreview";
 import { CampaignHistory } from "./CampaignHistory";
 import { ChannelChart } from "./ChannelChart";
 import { Assistant } from "./Assistant";
@@ -819,26 +820,30 @@ function Review({
             All copy checks passed
           </p>
         )}
-        <article>
-          <small>Student preview</small>
-          <h3>{a.headline}</h3>
-          <p>{a.description}</p>
-          {form && (
-            <>
-              <input disabled placeholder="Full name" />
-              <input disabled placeholder="Email address" />
-              {a.consent && (
-                <p>
-                  <input type="checkbox" disabled />
-                  {consentText}
-                </p>
-              )}
-            </>
-          )}
-          {(form || a.name === "Landing page") && (
-            <button disabled>Register now</button>
-          )}
-        </article>
+        {form || a.name === "Landing page" ? (
+          <StudentPreview
+            key={
+              a.name +
+              "-" +
+              a.version +
+              "-" +
+              String(dirty) +
+              "-" +
+              String(a.consent)
+            }
+            asset={a}
+            form={
+              form ? a : s.assets.find((x) => x.name === "Registration form")!
+            }
+            brief={s.brief!}
+          />
+        ) : (
+          <article>
+            <small>Student preview</small>
+            <h3>{a.headline}</h3>
+            <p>{a.description}</p>
+          </article>
+        )}
         <div className="actions">
           {dirty ? (
             <>

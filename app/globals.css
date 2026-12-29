@@ -1204,3 +1204,61 @@ dialog::backdrop {
     gap: 1px;
   }
 }
+
+.student-view {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  margin: 14px 0;
+  background: var(--canvas);
+}
+.university {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--navy);
+  color: white;
+  padding: 14px 20px;
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+.student-content {
+  padding: 20px;
+}
+.student-content h3 {
+  font-size: 1.24rem;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.student-content h3 svg {
+  color: var(--teal);
+}
+.student-content input {
+  background: var(--surface);
+}
+.student-content label {
+  margin: 12px 0 5px;
+}
+.student-content .line {
+  align-items: start;
+  font-size: 0.9rem;
+  font-weight: 400;
+  margin: 16px 0;
+}
+.student-content input[type="checkbox"] {
+  margin-top: 2px;
+}
+.student-content [role="alert"] {
+  color: #ad311c;
+}
+[data-theme="dark"] .student-content [role="alert"] {
+  color: #ffbf9f;
+}
+.sample-data {
+  font-size: 0.86rem;
+  color: var(--teal);
+  min-height: 34px;
+  padding: 6px 11px;
+}
