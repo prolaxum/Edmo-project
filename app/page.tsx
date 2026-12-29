@@ -6,6 +6,7 @@ import {
   timeIssue,
 } from "../domain/validation";
 import { ChannelChart } from "./ChannelChart";
+import { Assistant } from "./Assistant";
 import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -100,6 +101,8 @@ export default function Planner() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [menu, setMenu] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [panelKey, bumpPanel] = useState(0);
   const [audit, setAudit] = useState(false);
   const started = useRef(false);
   useEffect(() => {
@@ -121,6 +124,7 @@ export default function Planner() {
     boot().catch((e) => setError(e.message));
   }, []);
   function go(i: number) {
+    setDirty(false);
     setError("");
     setStep(i);
     window.scrollTo(0, 0);
@@ -214,10 +218,32 @@ export default function Planner() {
           <>
             <div className="row heading">
               <h1>Campaign planner</h1>
-              <span className="badge">
-                <Radio />
-                Simulation
-              </span>
+              <div className="heading-tools">
+                <span className="badge">
+                  <Radio />
+                  Simulation
+                </span>
+                <Assistant
+                  s={s}
+                  revision={result!.revision}
+                  busy={busy}
+                  dirty={dirty}
+                  apply={async (command) => {
+                    const next =
+                      command.action === "brief" ||
+                      command.action === "allocate"
+                        ? 1
+                        : command.action === "launch"
+                          ? 3
+                          : command.action === "new"
+                            ? 0
+                            : 2;
+                    const ok = await run(command, next);
+                    if (ok) bumpPanel((n) => n + 1);
+                    return ok;
+                  }}
+                />
+              </div>
             </div>
             <ol>
               {steps.map((name, i) => (
@@ -245,12 +271,26 @@ export default function Planner() {
                 </button>
               </div>
             )}
-            <fieldset disabled={busy}>
+            <fieldset key={panelKey} disabled={busy}>
               {step === 0 && (
                 <EventForm saved={s.brief} run={run} cancel={() => go(1)} />
               )}
-              {step === 1 && <Channels s={s} run={run} back={() => go(0)} />}
-              {step === 2 && <Review s={s} run={run} next={() => go(3)} />}
+              {step === 1 && (
+                <Channels
+                  setDirty={setDirty}
+                  s={s}
+                  run={run}
+                  back={() => go(0)}
+                />
+              )}
+              {step === 2 && (
+                <Review
+                  setDirty={setDirty}
+                  s={s}
+                  run={run}
+                  next={() => go(3)}
+                />
+              )}
               {step === 3 && <Launch s={s} run={run} back={() => go(2)} />}
             </fieldset>
             {busy && (
@@ -519,11 +559,17 @@ function Summary({ options, b }: { options: Option[]; b: Brief }) {
     </div>
   );
 }
-function Channels({ s, run, back }: Panel & { back: () => void }) {
+function Channels({
+  s,
+  run,
+  back,
+  setDirty,
+}: Panel & { back: () => void; setDirty: (value: boolean) => void }) {
   const [options, set] = useState(s.options);
   const problem = allocationIssue(options, s.brief!.budget);
   const tip = !problem ? suggestTransfer(options, s.brief!.goal) : undefined;
   const dirty = JSON.stringify(options) !== JSON.stringify(s.options);
+  useEffect(() => setDirty(dirty), [dirty, setDirty]);
   function change(index: number, patch: Partial<Option>) {
     set(options.map((o, i) => (index === i ? { ...o, ...patch } : o)));
   }
@@ -532,7 +578,7 @@ function Channels({ s, run, back }: Panel & { back: () => void }) {
       <div>
         <div className="row">
           <h2>Recommended channels</h2>
-          <button onClick={back}>
+          <button disabled={dirty} onClick={back}>
             <PenLine /> Edit brief
           </button>
         </div>
@@ -638,6 +684,11 @@ function Channels({ s, run, back }: Panel & { back: () => void }) {
             Approve plan & draft
           </button>
         )}
+        {dirty && (
+          <button className="wide" onClick={() => set(s.options)}>
+            Discard allocation edits
+          </button>
+        )}
         {problem && (
           <p role="alert" className="warn">
             {problem}
@@ -647,7 +698,12 @@ function Channels({ s, run, back }: Panel & { back: () => void }) {
     </div>
   );
 }
-function Review({ s, run, next }: Panel & { next: () => void }) {
+function Review({
+  s,
+  run,
+  next,
+  setDirty,
+}: Panel & { next: () => void; setDirty: (value: boolean) => void }) {
   const [i, set] = useState(0);
   const [draft, setDraft] = useState<Asset>();
   const a = draft || s.assets[i];
@@ -655,6 +711,7 @@ function Review({ s, run, next }: Panel & { next: () => void }) {
   const count = s.assets.filter((o) => o.approved).length;
   const form = a.name === "Registration form";
   const dirty = !!draft;
+  useEffect(() => setDirty(dirty), [dirty, setDirty]);
   return (
     <div className="split reverse">
       <div className="card">

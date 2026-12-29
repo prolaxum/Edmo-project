@@ -44,6 +44,7 @@ const command = z.discriminatedUnion("action", [
   z.object({ action: z.literal("launch"), confirm: z.literal(true) }).strict(),
   z.object({ action: z.literal("new") }).strict(),
 ]);
+export type Command = z.infer<typeof command>;
 export type RecordSet = {
   brief?: Brief;
   options: Option[];

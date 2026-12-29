@@ -1,4 +1,6 @@
-import { ZodError } from "zod";
+import { propose } from "./assistant.ts";
+import { briefSchema } from "./content.ts";
+import { z, ZodError } from "zod";
 import { authorize, initial, transition, RuleError } from "./planner.ts";
 import { provider, templates } from "./content.ts";
 
@@ -105,6 +107,20 @@ async function handle(req: Request, env: Environment) {
     reply({ error: "Workspace changed. Reload before continuing." }, 409);
   if (body?.revision !== row.revision) return conflict();
   const key = (env as { OPENAI_API_KEY?: string }).OPENAI_API_KEY;
+  // Interpreting a message is read-only. Confirmation uses the same versioned
+  // command route as a click in the main planner.
+  if (body.action === "interpret") {
+    const input = z
+      .object({
+        action: z.literal("interpret"),
+        revision: z.number().int(),
+        text: z.string().trim().min(1).max(500),
+        prior: briefSchema.optional(),
+      })
+      .strict()
+      .parse(body);
+    return reply(await propose(state, input.text, input.prior, key));
+  }
   const next = await transition(
     state,
     body.command,
