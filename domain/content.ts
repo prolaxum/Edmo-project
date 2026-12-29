@@ -70,13 +70,22 @@ export function recommend(b: Brief) {
   });
 }
 export type Option = ReturnType<typeof recommend>[number];
+export function forecastRows(options: Option[]) {
+  return options
+    .filter((o) => o.selected)
+    .map(({ name, budget, cpr }) => ({
+      name,
+      budget,
+      registrations: Math.floor(budget / cpr),
+    }));
+}
 export function totals(options: Option[]) {
   const selected = options.filter((o) => o.selected);
   return {
     selected,
     spend: selected.reduce((s, o) => s + o.budget, 0),
-    registrations: selected.reduce(
-      (s, o) => s + Math.floor(o.budget / o.cpr),
+    registrations: forecastRows(options).reduce(
+      (s, o) => s + o.registrations,
       0,
     ),
   };

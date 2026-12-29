@@ -5,6 +5,7 @@ import {
   easternClock,
   timeIssue,
 } from "../domain/validation";
+import { ChannelChart } from "./ChannelChart";
 import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -480,7 +481,7 @@ function EventForm({
 }
 const icons = [Search, BriefcaseBusiness, MetaIcon, Target, MonitorPlay];
 function Summary({ options, b }: { options: Option[]; b: Brief }) {
-  const { spend, registrations, selected } = totals(options);
+  const { spend, registrations } = totals(options);
   return (
     <div className="card summary">
       <h2>Plan forecast</h2>
@@ -490,7 +491,11 @@ function Summary({ options, b }: { options: Option[]; b: Brief }) {
         <h2>
           {registrations} <small>of {b.goal} goal</small>
         </h2>
-        <progress value={registrations} max={b.goal} />
+        <progress
+          aria-label="Estimated registrations against goal"
+          value={registrations}
+          max={b.goal}
+        />
         <small>
           {registrations >= b.goal
             ? "Goal reached"
@@ -506,12 +511,7 @@ function Summary({ options, b }: { options: Option[]; b: Brief }) {
           <div className="warn">{usd(spend - b.budget)} over budget</div>
         )}
       </article>
-      {selected.map((o) => (
-        <p className="row" key={o.name}>
-          {o.name}
-          <strong>{usd(o.budget)}</strong>
-        </p>
-      ))}
+      <ChannelChart options={options} />
       <small>
         Estimates use fictional costs. Each channel rounds down to whole
         registrations.

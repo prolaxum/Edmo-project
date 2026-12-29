@@ -653,3 +653,62 @@ dialog::backdrop {
     gap: 7px;
   }
 }
+.chart {
+  margin: 18px 0;
+}
+.chart-mode {
+  display: flex;
+  border-radius: 10px;
+  background: var(--canvas);
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.chart-mode button {
+  flex: 1;
+  min-height: 36px;
+  font-size: 0.875rem;
+  background: none;
+  border: 0;
+  padding: 6px 8px;
+  color: var(--muted);
+}
+.chart-mode button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 1px 5px #0002;
+  color: var(--teal);
+}
+.chart-row {
+  font-size: 0.91rem;
+  margin: 10px 0;
+}
+.track {
+  height: 7px;
+  background: var(--raised);
+  border-radius: 4px;
+  margin-top: 4px;
+}
+.track div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track div {
+    transition: width 0.25s ease-out;
+  }
+}
+@media (max-height: 920px) {
+  aside:has(.summary) {
+    position: static;
+  }
+}
+.summary article {
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.summary progress {
+  display: block;
+  height: 12px;
+  margin: 6px 0;
+}
