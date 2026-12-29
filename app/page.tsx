@@ -7,6 +7,7 @@ import {
 } from "../domain/validation";
 import { ChannelChart } from "./ChannelChart";
 import { Assistant } from "./Assistant";
+import { WinterBackdrop, WinterCampus, WinterToggle } from "./Winter";
 import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -156,6 +157,7 @@ export default function Planner() {
   const s = result?.state;
   return (
     <>
+      <WinterBackdrop />
       <header>
         <nav>
           <strong className="logo">
@@ -165,7 +167,10 @@ export default function Planner() {
             <Landmark /> Connected University
           </span>
           <div className="grow" />
-          <ThemeToggle />
+          <div className="appearance">
+            <WinterToggle />
+            <ThemeToggle />
+          </div>
           {s && (
             <button
               aria-label="Audit log"
@@ -473,6 +478,7 @@ function EventForm({
         <div className="card ticket">
           <div className="art">
             <img src="/campus.svg" alt="" />
+            <WinterCampus />
             <strong>Event preview</strong>
           </div>
           <section>

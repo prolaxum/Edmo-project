@@ -44,6 +44,10 @@ The offline parser understands a bounded set of English commands. It accepts mon
 
 Toggle **Registrations** and **Budget** on the chart to compare channels. Each view scales the longest bar to the largest selected value and prints exact amounts. The header theme control follows system preferences until a browser choice is saved.
 
+## Winter theme
+
+The **Snow** button in the header switches between a snowy campus at dusk and the original illustration. The winter view is on by default. It works in both light and dark modes. The browser remembers the setting separately from campaign data. A reduced-motion preference keeps the snow still, and decorative layers ignore pointer events.
+
 ## Architecture
 
 ```mermaid
